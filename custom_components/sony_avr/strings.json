@@ -1,0 +1,26 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sony AVR",
+        "description": "Receiver IP address. The integration uses Sony's local Audio Control API on port 10000.",
+        "data": {
+          "host": "Host or IP",
+          "name": "Name"
+        }
+      },
+      "confirm": {
+        "title": "Sony AVR found",
+        "description": "Add {name}?"
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the device. Make sure it is powered on and Network Standby is enabled."
+    },
+    "abort": {
+      "already_configured": "This receiver is already configured.",
+      "no_host": "Discovery returned no host.",
+      "cannot_connect": "Cannot reach the device."
+    }
+  }
+}

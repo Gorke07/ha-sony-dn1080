@@ -1,0 +1,17 @@
+{
+  "domain": "sony_avr",
+  "name": "Sony DN1080",
+  "version": "2.0.0",
+  "codeowners": ["@Gorke07"],
+  "config_flow": true,
+  "documentation": "https://github.com/Gorke07/ha-sony-dn1080",
+  "issue_tracker": "https://github.com/Gorke07/ha-sony-dn1080/issues",
+  "iot_class": "local_push",
+  "dependencies": [],
+  "requirements": [],
+  "ssdp": [
+    {
+      "st": "urn:schemas-sony-com:service:ScalarWebAPI:1"
+    }
+  ]
+}

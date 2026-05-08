@@ -1,0 +1,26 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sony AVR",
+        "description": "Alıcının IP adresi. Entegrasyon 10000 numaralı port üzerinden Sony Audio Control API'sini kullanır.",
+        "data": {
+          "host": "Host veya IP",
+          "name": "Ad"
+        }
+      },
+      "confirm": {
+        "title": "Sony AVR bulundu",
+        "description": "{name} eklensin mi?"
+      }
+    },
+    "error": {
+      "cannot_connect": "Cihaza ulaşılamadı. Cihazın açık olduğundan ve 'Network Standby' özelliğinin etkin olduğundan emin olun."
+    },
+    "abort": {
+      "already_configured": "Bu alıcı zaten yapılandırılmış.",
+      "no_host": "Keşif işlemi adres döndürmedi.",
+      "cannot_connect": "Cihaza ulaşılamadı."
+    }
+  }
+}
