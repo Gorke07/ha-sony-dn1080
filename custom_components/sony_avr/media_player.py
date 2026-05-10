@@ -16,7 +16,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import SonyAvrError
-from .const import DOMAIN, MAIN_OUTPUT, POWER_ACTIVE
+from .const import CONF_MAIN_MAX_VOLUME, DOMAIN, MAIN_OUTPUT, POWER_ACTIVE
 from .coordinator import SonyAvrCoordinator
 
 _LOGGER = logging.getLogger(__name__)
@@ -61,6 +61,7 @@ class SonyAvrMediaPlayer(CoordinatorEntity[SonyAvrCoordinator], MediaPlayerEntit
         is_main: bool,
     ) -> None:
         super().__init__(coordinator)
+        self._entry = entry
         self._zone_uri = zone_uri
         self._is_main = is_main
         if is_main:
@@ -96,6 +97,15 @@ class SonyAvrMediaPlayer(CoordinatorEntity[SonyAvrCoordinator], MediaPlayerEntit
             self._zone_uri, {}
         )
 
+    def _effective_max_volume(self, zs: dict[str, Any]) -> int:
+        """Device-reported max, optionally capped by the main-zone override."""
+        device_max = zs.get("max_volume", 100) or 100
+        if self._is_main:
+            override = self._entry.options.get(CONF_MAIN_MAX_VOLUME)
+            if isinstance(override, (int, float)) and override > 0:
+                return min(int(device_max), int(override))
+        return int(device_max)
+
     @property
     def state(self) -> MediaPlayerState | None:
         data = self.coordinator.data or {}
@@ -118,7 +128,7 @@ class SonyAvrMediaPlayer(CoordinatorEntity[SonyAvrCoordinator], MediaPlayerEntit
         zs = self._zone_state()
         if "volume" not in zs:
             return None
-        max_v = zs.get("max_volume", 100) or 100
+        max_v = self._effective_max_volume(zs)
         return max(0.0, min(1.0, zs["volume"] / max_v))
 
     @property
@@ -167,7 +177,7 @@ class SonyAvrMediaPlayer(CoordinatorEntity[SonyAvrCoordinator], MediaPlayerEntit
 
     async def async_set_volume_level(self, volume: float) -> None:
         zs = self._zone_state()
-        max_v = zs.get("max_volume", 100) or 100
+        max_v = self._effective_max_volume(zs)
         target = max(0, min(int(round(volume * max_v)), max_v))
         await self._call(
             "audio",

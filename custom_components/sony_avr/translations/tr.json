@@ -22,5 +22,16 @@
       "no_host": "Keşif işlemi adres döndürmedi.",
       "cannot_connect": "Cihaza ulaşılamadı."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sony AVR ayarları",
+        "description": "DN1080 ana zone için maksimum volume değerini sınırlayın. Cihazın raporladığı değerin (ör. 55) altında bir tavan ayarlayabilirsiniz. Boş bırakırsanız cihazın raporladığı değer kullanılır.",
+        "data": {
+          "main_max_volume": "Ana zone max volume"
+        }
+      }
+    }
   }
 }

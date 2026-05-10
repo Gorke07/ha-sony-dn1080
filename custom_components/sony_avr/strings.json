@@ -22,5 +22,16 @@
       "no_host": "Discovery returned no host.",
       "cannot_connect": "Cannot reach the device."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sony AVR options",
+        "description": "Cap the main-zone max volume below the value reported by the device (e.g. 55 on DN1080). Leave empty to use the device-reported maximum.",
+        "data": {
+          "main_max_volume": "Main zone max volume"
+        }
+      }
+    }
   }
 }

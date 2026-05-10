@@ -21,3 +21,4 @@ POWER_STANDBY = "standby"
 POWER_OFF = "off"
 
 CONF_BASE_URL = "base_url"
+CONF_MAIN_MAX_VOLUME = "main_max_volume"

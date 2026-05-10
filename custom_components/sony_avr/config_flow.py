@@ -10,12 +10,24 @@ import aiohttp
 import voluptuous as vol
 
 from homeassistant.components import ssdp
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
 from homeassistant.const import CONF_HOST, CONF_NAME
+from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import SonyAvrClient, SonyAvrError
-from .const import CONF_BASE_URL, DEFAULT_NAME, DEFAULT_PORT, DOMAIN
+from .const import (
+    CONF_BASE_URL,
+    CONF_MAIN_MAX_VOLUME,
+    DEFAULT_NAME,
+    DEFAULT_PORT,
+    DOMAIN,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -84,6 +96,11 @@ class SonyAvrConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         self._discovered_base_url: str | None = None
         self._discovered_name: str | None = None
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(entry: ConfigEntry) -> OptionsFlow:
+        return SonyAvrOptionsFlow(entry)
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -155,3 +172,31 @@ class SonyAvrConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="confirm",
             description_placeholders={"name": self._discovered_name or ""},
         )
+
+
+class SonyAvrOptionsFlow(OptionsFlow):
+    """Per-entry options. Currently exposes a main-zone max volume cap."""
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        self._entry = entry
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        if user_input is not None:
+            cleaned: dict[str, Any] = {}
+            raw = user_input.get(CONF_MAIN_MAX_VOLUME)
+            if raw is not None:
+                cleaned[CONF_MAIN_MAX_VOLUME] = int(raw)
+            return self.async_create_entry(title="", data=cleaned)
+
+        current = self._entry.options.get(CONF_MAIN_MAX_VOLUME)
+        schema = vol.Schema(
+            {
+                vol.Optional(
+                    CONF_MAIN_MAX_VOLUME,
+                    description={"suggested_value": current},
+                ): vol.All(vol.Coerce(int), vol.Range(min=1, max=100)),
+            }
+        )
+        return self.async_show_form(step_id="init", data_schema=schema)
